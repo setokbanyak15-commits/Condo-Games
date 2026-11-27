@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CONDO GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080817;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#111128;display:flex;justify-content:space-between}
+.logo{font-size:22px;font-weight:bold;color:#a78bfa}
+main{max-width:850px;margin:auto;padding:25px}
+.hero{text-align:center;padding:55px 10px;background:linear-gradient(140deg,#25164c,#10102b);border-radius:20px}
+h1{font-size:42px;color:#a78bfa}
+p{color:#bbb}
+button,.join{background:#8055ed;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+h2{margin-top:35px}
+.server,.panel{background:#15152d;border:1px solid #34345a;border-radius:14px;padding:18px;margin:13px 0}
+.server h3{margin-top:0}
+input,textarea{display:block;width:100%;padding:13px;margin:10px 0;background:#09091a;color:white;border:1px solid #444;border-radius:8px}
+textarea{min-height:70px}
+small{color:#aaa}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" id="logo">CONDO GAMES</div>
+<a href="#owner" style="color:white">OWNER</a>
+</header>
+<main>
+<section class="hero">
+<h1 id="heading">CONDO GAMES</h1>
+<p id="description">WELCOME TO OUR GAMING COMMUNITY</p>
+<a class="join" href="#servers">EXPLORE SERVERS</a>
+</section>
+
+<h2>GAME SERVERS</h2>
+<div id="servers"></div>
+
+<section class="panel" id="owner">
+<h2>OWNER PANEL</h2>
+<small>Atur tampilan dan tautan game Roblox kamu.</small>
+<input id="newtitle" placeholder="Nama website">
+<textarea id="newdesc" placeholder="Deskripsi website"></textarea>
+<button onclick="saveAppearance()">Simpan Tampilan</button>
+
+<h2>Tambah Game Roblox</h2>
+<input id="gamename" placeholder="Nama game">
+<textarea id="gamedesc" placeholder="Deskripsi game"></textarea>
+<input id="gamelink" placeholder="Link Roblox HTTPS">
+<button onclick="addGame()">Tambah Server</button>
+<div id="manage"></div>
+</section>
+</main>
+<footer>© CONDO GAMES</footer>
+<script>
+let games=JSON.parse(localStorage.getItem("cg_games")||"[]");
+let appearance=JSON.parse(localStorage.getItem("cg_appearance")||"{}");
+
+function render(){
+document.getElementById("servers").innerHTML="";
+document.getElementById("manage").innerHTML="";
+games.forEach((g,i)=>{
+let card=document.createElement("div");
+card.className="server";
+let h=document.createElement("h3");h.textContent=g.name;
+let p=document.createElement("p");p.textContent=g.desc;
+let a=document.createElement("a");a.className="join";
+a.textContent="JOIN GAME";a.href=g.url;
+a.target="_blank";a.rel="noopener noreferrer";
+card.append(h,p,a);
+document.getElementById("servers").append(card);
+
+let row=document.createElement("div");
+row.className="server";
+let label=document.createElement("span");
+label.textContent=g.name+" ";
+let del=document.createElement("button");
+del.textContent="Hapus";
+del.onclick=()=>{games.splice(i,1);save();};
+row.append(label,del);
+document.getElementById("manage").append(row);
+});
+}
+function save(){
+localStorage.setItem("cg_games",JSON.stringify(games));
+render();
+}
+function addGame(){
+let name=document.getElementById("gamename").value.trim();
+let desc=document.getElementById("gamedesc").value.trim();
+let url=document.getElementById("gamelink").value.trim();
+if(!name||!url||!/^https:\/\/(www\.)?roblox\.com\//i.test(url)){
+alert("Isi nama dan link game Roblox yang valid.");
+return;
+}
+games.push({name,desc,url});
+save();
+document.getElementById("gamename").value="";
+document.getElementById("gamedesc").value="";
+document.getElementById("gamelink").value="";
+}
+function saveAppearance(){
+let title=document.getElementById("newtitle").value.trim();
+let desc=document.getElementById("newdesc").value.trim();
+if(title)document.getElementById("heading").textContent=title;
+if(desc)document.getElementById("description").textContent=desc;
+document.getElementById("logo").textContent=title||"CONDO GAMES";
+appearance={title,desc};
+localStorage.setItem("cg_appearance",JSON.stringify(appearance));
+alert("Tampilan disimpan!");
+}
+if(appearance.title){
+document.getElementById("heading").textContent=appearance.title;
+document.getElementById("logo").textContent=appearance.title;
+}
+if(appearance.desc)document.getElementById("description").textContent=appearance.desc;
+render();
+</script>
+</body>
+</html>
